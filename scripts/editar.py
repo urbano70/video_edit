@@ -202,7 +202,18 @@ def etapa_plano(video: Path, trab: Path, estilo: dict, args) -> Path:
     fontes = []
     for f in sorted((RAIZ / 'Estilo' / 'marca').glob('*.[ot]tf')):
         fontes.append({'familia': estilo['fonte'], 'arquivo': f'fonte_{f.name}', 'origem': str(f)})
-    cta = args.cta if args.cta is not None else estilo.get('ctaPadrao')
+    botao = args.cta if args.cta is not None else estilo.get('ctaPadrao', '')
+    chamada = args.chamada_cta if args.chamada_cta is not None else estilo.get('chamadaCtaPadrao', '')
+    marca = RAIZ / 'Estilo' / 'marca'
+    logo = next((p for ext in ('png', 'webp', 'svg', 'jpg') for p in sorted(marca.glob(f'logo*.{ext}'))), None)
+    musica = None
+    if not args.sem_musica:
+        if args.musica:
+            musica = Path(args.musica).resolve()
+        elif estilo.get('musicaPadrao'):
+            musica = (RAIZ / estilo['musicaPadrao']).resolve()
+        if musica and not musica.exists():
+            sys.exit(f'Trilha não encontrada: {musica}')
     plano = {
         'video': 'entrada.mp4',
         'videoOrigem': str(video.resolve()),
@@ -215,6 +226,11 @@ def etapa_plano(video: Path, trab: Path, estilo: dict, args) -> Path:
         'estilo': {
             'fonte': estilo['fonte'],
             'fontesArquivos': fontes,
+            'pesoFonte': int(estilo.get('pesoFonte', 800)),
+            'corFundo': estilo.get('corFundo', '#000000'),
+            'vinheta': float(estilo.get('vinheta', 0)),
+            'logo': f'logo{logo.suffix}' if logo else None,
+            'logoOrigem': str(logo) if logo else None,
             'corTexto': estilo['corTexto'],
             'corDestaque': estilo['corDestaque'],
             'corContorno': estilo['corContorno'],
@@ -228,12 +244,21 @@ def etapa_plano(video: Path, trab: Path, estilo: dict, args) -> Path:
         },
     }
     if args.titulo:
-        plano['titulo'] = {'texto': args.titulo, 'duracao': args.duracao_titulo}
-    if cta:
-        plano['cta'] = {'texto': cta, 'duracao': args.duracao_cta}
+        plano['titulo'] = {'texto': args.titulo.replace('\\n', '\n'), 'duracao': args.duracao_titulo}
+    if botao or chamada:
+        plano['cta'] = {'chamada': (chamada or '').replace('\\n', '\n') or None, 'botao': botao or None, 'duracao': args.duracao_cta}
+    if musica:
+        plano['musica'] = {
+            'arquivo': f'musica{musica.suffix}',
+            'origem': str(musica),
+            'volume': float(estilo.get('volumeMusica', 0.22)),
+            'volumeSobreFala': float(estilo.get('volumeMusicaSobreFala', 0.07)),
+        }
     saida = trab / 'plano.json'
     saida.write_text(json.dumps(plano, ensure_ascii=False, indent=1), encoding='utf-8')
-    log(f'plano: {largura}x{altura}, {len(plano["legendas"])} palavras, {len(plano["zooms"])} zoom(s) -> {saida.relative_to(RAIZ)}')
+    extras = [x for x, ok in [('título', args.titulo), ('CTA', 'cta' in plano), ('música', musica), ('logo', logo)] if ok]
+    log(f'plano: {largura}x{altura}, {len(plano["legendas"])} palavras, {len(plano["zooms"])} zoom(s)'
+        f'{", " + ", ".join(extras) if extras else ""} -> {saida.relative_to(RAIZ)}')
     return saida
 
 
@@ -255,10 +280,13 @@ def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('entrada', type=Path, help='vídeo bruto (normalmente em Brutos/)')
     ap.add_argument('--formato', help='LARGURAxALTURA, ex. 1080x1920 (Reels) ou 1080x1350 (feed)')
-    ap.add_argument('--titulo', help='texto de gancho nos primeiros segundos')
+    ap.add_argument('--titulo', help='gancho nos primeiros segundos; *palavra* = destaque, \\n = nova linha')
     ap.add_argument('--duracao-titulo', type=float, default=2.5)
-    ap.add_argument('--cta', help='chamada para ação no final (vazio "" desliga a do estilo)')
+    ap.add_argument('--chamada-cta', help='frase grande do fechamento (vazio "" desliga a do estilo)')
+    ap.add_argument('--cta', help='texto do botão do fechamento (vazio "" desliga o do estilo)')
     ap.add_argument('--duracao-cta', type=float, default=3.0)
+    ap.add_argument('--musica', help='trilha de fundo (mp3/m4a/wav); padrão: musicaPadrao do estilo')
+    ap.add_argument('--sem-musica', action='store_true')
     ap.add_argument('--zoom', action='append', default=[], help='INICIO-FIM[:ESCALA] em segundos do vídeo cortado')
     ap.add_argument('--sem-cortes', action='store_true', help='não remover silêncios')
     ap.add_argument('--sem-legendas', action='store_true')

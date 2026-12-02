@@ -1,6 +1,9 @@
+import './fontes';
 import {
   AbsoluteFill,
+  Audio,
   Easing,
+  Img,
   OffthreadVideo,
   Sequence,
   interpolate,
@@ -9,7 +12,9 @@ import {
   useCurrentFrame,
   useVideoConfig,
 } from 'remotion';
-import type { Palavra, Plano, Zoom } from './tipos';
+import type { Estilo, Palavra, Plano, Zoom } from './tipos';
+
+const suave = { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' } as const;
 
 // Agrupa as palavras em "telas" de legenda: no máximo N palavras, quebrando também
 // em pausas longas ou fim de frase, para a legenda acompanhar o ritmo da fala.
@@ -32,101 +37,207 @@ function agruparTelas(palavras: Palavra[], maximo: number): Palavra[][] {
 function escalaZoom(t: number, zooms: Zoom[]): number {
   for (const z of zooms) {
     if (t < z.inicio || t > z.fim) continue;
-    const rampa = Math.min(0.35, (z.fim - z.inicio) / 3);
+    const rampa = Math.min(0.5, (z.fim - z.inicio) / 3);
     return interpolate(t, [z.inicio, z.inicio + rampa, z.fim - rampa, z.fim], [1, z.escala, z.escala, 1], {
       easing: Easing.inOut(Easing.cubic),
-      extrapolateLeft: 'clamp',
-      extrapolateRight: 'clamp',
+      ...suave,
     });
   }
   return 1;
 }
 
-const Legenda: React.FC<{ tela: Palavra[]; plano: Plano }> = ({ tela, plano }) => {
+// "MAIS *CONTROLE*\nMENOS ERROS" -> linhas de trechos, marcando os destaques.
+function marcarDestaques(texto: string): { t: string; destaque: boolean }[][] {
+  return texto.split('\n').map((linha) =>
+    linha
+      .split(/(\*[^*]+\*)/)
+      .filter(Boolean)
+      .map((parte) => (parte.startsWith('*') ? { t: parte.slice(1, -1), destaque: true } : { t: parte, destaque: false })),
+  );
+}
+
+const TextoMarcado: React.FC<{ texto: string; e: Estilo; cor: string }> = ({ texto, e, cor }) => (
+  <>
+    {marcarDestaques(texto).map((linha, i) => (
+      <div key={i}>
+        {linha.map((p, j) => (
+          <span key={j} style={{ color: p.destaque ? e.corDestaque : cor }}>
+            {p.t}
+          </span>
+        ))}
+      </div>
+    ))}
+  </>
+);
+
+const Legenda: React.FC<{ tela: Palavra[]; e: Estilo }> = ({ tela, e }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
-  const e = plano.estilo;
   const t = tela[0].inicio + frame / fps; // tempo absoluto dentro do vídeo
-  const entrada = spring({ frame, fps, config: { damping: 14, stiffness: 180 } });
-  const contorno = Math.max(2, Math.round(e.tamanhoLegenda / 14));
+  const entrada = spring({ frame, fps, config: { damping: 18, stiffness: 160 } });
+  const contorno = Math.max(2, Math.round(e.tamanhoLegenda / 16));
 
   return (
-    <AbsoluteFill style={{ justifyContent: 'flex-start', alignItems: 'center' }}>
+    <AbsoluteFill>
       <div
         style={{
           position: 'absolute',
+          left: '6%',
+          right: '6%',
           top: `${e.posicaoLegenda * 100}%`,
-          transform: `translateY(-50%) scale(${0.85 + 0.15 * entrada})`,
-          width: '88%',
+          transform: `translateY(${(1 - entrada) * 18 - 50}%)`,
+          opacity: entrada,
+          textAlign: 'center',
+          fontFamily: e.fonte,
+          fontWeight: e.pesoFonte,
+          fontSize: e.tamanhoLegenda,
+          lineHeight: 1.05,
+          letterSpacing: '0.01em',
+          textTransform: e.maiusculas ? 'uppercase' : 'none',
+        }}
+      >
+        <span
+          style={{
+            padding: e.corFundoLegenda ? '0.12em 0.35em' : 0,
+            borderRadius: 14,
+            background: e.corFundoLegenda ?? undefined,
+            boxDecorationBreak: 'clone',
+            WebkitBoxDecorationBreak: 'clone',
+          }}
+        >
+          {tela.map((p, i) => {
+            const falando = t >= p.inicio && t < p.fim + 0.05;
+            return (
+              <span
+                key={i}
+                style={{
+                  color: falando ? e.corDestaque : e.corTexto,
+                  WebkitTextStroke: `${contorno}px ${e.corContorno}`,
+                  paintOrder: 'stroke fill',
+                  textShadow: falando
+                    ? `0 0 ${contorno * 6}px ${e.corDestaque}66, 0 ${contorno}px ${contorno * 3}px rgba(0,0,0,0.45)`
+                    : `0 ${contorno}px ${contorno * 3}px rgba(0,0,0,0.45)`,
+                  marginRight: i < tela.length - 1 ? '0.24em' : 0,
+                  display: 'inline-block',
+                }}
+              >
+                {p.texto}
+              </span>
+            );
+          })}
+        </span>
+      </div>
+    </AbsoluteFill>
+  );
+};
+
+// Gancho de abertura: título grande, sem caixa, com destaques e entrada suave.
+const Titulo: React.FC<{ texto: string; e: Estilo; duracao: number }> = ({ texto, e, duracao }) => {
+  const frame = useCurrentFrame();
+  const { fps, width } = useVideoConfig();
+  const entrada = spring({ frame, fps, config: { damping: 20, stiffness: 120 } });
+  const saida = interpolate(frame, [duracao * fps - 8, duracao * fps], [1, 0], suave);
+  return (
+    <AbsoluteFill>
+      <div
+        style={{
+          position: 'absolute',
+          left: '7%',
+          right: '7%',
+          top: '13%',
           textAlign: 'center',
           fontFamily: e.fonte,
           fontWeight: 900,
-          fontSize: e.tamanhoLegenda,
-          lineHeight: 1.12,
-          textTransform: e.maiusculas ? 'uppercase' : 'none',
-          padding: e.corFundoLegenda ? '0.18em 0.4em' : 0,
-          borderRadius: 18,
-          background: e.corFundoLegenda,
+          fontSize: Math.round(width * 0.105),
+          lineHeight: 0.98,
+          textTransform: 'uppercase',
+          opacity: entrada * saida,
+          transform: `translateY(${(1 - entrada) * 40}px)`,
+          filter: `blur(${(1 - entrada) * 8}px)`,
+          textShadow: '0 6px 30px rgba(0,0,0,0.6)',
         }}
       >
-        {tela.map((p, i) => {
-          const falando = t >= p.inicio && t < p.fim + 0.05;
-          return (
-            <span
-              key={i}
-              style={{
-                color: falando ? e.corDestaque : e.corTexto,
-                WebkitTextStroke: `${contorno}px ${e.corContorno}`,
-                paintOrder: 'stroke fill',
-                textShadow: `0 ${contorno}px ${contorno * 2}px rgba(0,0,0,0.35)`,
-                marginRight: '0.28em',
-                display: 'inline-block',
-              }}
-            >
-              {p.texto}
-            </span>
-          );
-        })}
+        <TextoMarcado texto={texto} e={e} cor={e.corTexto} />
       </div>
     </AbsoluteFill>
   );
 };
 
-const Cartao: React.FC<{ texto: string; cor: string; corTexto: string; fonte: string; topo: number }> = ({
-  texto,
-  cor,
-  corTexto,
-  fonte,
-  topo,
-}) => {
+// Fechamento: chamada (opcional) + botão no verde da marca + logo (opcional).
+const Cta: React.FC<{ chamada?: string; botao?: string; e: Estilo }> = ({ chamada, botao, e }) => {
   const frame = useCurrentFrame();
   const { fps, width } = useVideoConfig();
-  const s = spring({ frame, fps, config: { damping: 12 } });
+  const a = spring({ frame, fps, config: { damping: 20, stiffness: 120 } });
+  const b = spring({ frame: frame - 8, fps, config: { damping: 14, stiffness: 150 } });
+  const fundo = interpolate(frame, [0, 14], [0, 1], suave);
   return (
-    <AbsoluteFill style={{ alignItems: 'center' }}>
-      <div
+    <AbsoluteFill style={{ alignItems: 'center', justifyContent: 'center' }}>
+      <AbsoluteFill style={{ backdropFilter: `blur(${fundo * 14}px)` }} />
+      <AbsoluteFill
         style={{
-          position: 'absolute',
-          top: `${topo * 100}%`,
-          transform: `translateY(-50%) scale(${s})`,
-          maxWidth: '86%',
-          background: cor,
-          color: corTexto,
-          fontFamily: fonte,
-          fontWeight: 800,
-          fontSize: Math.round(width * 0.058),
-          lineHeight: 1.15,
-          textAlign: 'center',
-          padding: '0.45em 0.8em',
-          borderRadius: 28,
-          boxShadow: '0 12px 40px rgba(0,0,0,0.3)',
+          background: `radial-gradient(ellipse at 50% 45%, ${e.corFundo}c7 0%, ${e.corFundo}eb 70%)`,
+          opacity: fundo,
         }}
-      >
-        {texto}
+      />
+      <div style={{ width: '84%', textAlign: 'center', fontFamily: e.fonte, textTransform: 'uppercase' }}>
+        {e.logo ? (
+          <Img
+            src={staticFile(e.logo)}
+            style={{ width: width * 0.34, marginBottom: width * 0.05, opacity: a, objectFit: 'contain' }}
+          />
+        ) : null}
+        {chamada ? (
+          <div
+            style={{
+              fontWeight: 900,
+              fontSize: Math.round(width * 0.092),
+              lineHeight: 1,
+              opacity: a,
+              transform: `translateY(${(1 - a) * 30}px)`,
+              marginBottom: width * 0.06,
+            }}
+          >
+            <TextoMarcado texto={chamada} e={e} cor={e.corTexto} />
+          </div>
+        ) : null}
+        {botao ? (
+          <div
+            style={{
+              display: 'inline-block',
+              background: e.corCta,
+              color: e.corTextoCta,
+              fontWeight: 800,
+              fontSize: Math.round(width * 0.06),
+              letterSpacing: '0.02em',
+              padding: '0.38em 0.9em',
+              borderRadius: 999,
+              transform: `scale(${0.8 + 0.2 * b})`,
+              opacity: b,
+              boxShadow: `0 0 ${width * 0.06}px ${e.corCta}55`,
+            }}
+          >
+            {botao}
+          </div>
+        ) : null}
       </div>
     </AbsoluteFill>
   );
 };
+
+// Volume da trilha: abaixa durante a fala (ducking suave) e faz fade no início e no fim.
+function volumeMusica(t: number, duracao: number, legendas: Palavra[], alto: number, baixo: number): number {
+  let distancia = Infinity;
+  for (const p of legendas) {
+    if (t >= p.inicio && t <= p.fim) {
+      distancia = 0;
+      break;
+    }
+    distancia = Math.min(distancia, Math.abs(t - p.inicio), Math.abs(t - p.fim));
+  }
+  const base = interpolate(distancia, [0.15, 0.6], [baixo, alto], suave);
+  const fade = Math.min(interpolate(t, [0, 0.8], [0, 1], suave), interpolate(t, [duracao - 1.5, duracao], [1, 0], suave));
+  return base * fade;
+}
 
 export const VideoEditado: React.FC<Plano> = (plano) => {
   const frame = useCurrentFrame();
@@ -134,9 +245,10 @@ export const VideoEditado: React.FC<Plano> = (plano) => {
   const t = frame / fps;
   const e = plano.estilo;
   const telas = agruparTelas(plano.legendas, e.palavrasPorTela);
+  const inicioCta = plano.cta ? Math.max(0, durationInFrames - Math.round(plano.cta.duracao * fps)) : durationInFrames;
 
   return (
-    <AbsoluteFill style={{ backgroundColor: '#000' }}>
+    <AbsoluteFill style={{ backgroundColor: e.corFundo }}>
       {e.fontesArquivos?.length ? (
         <style>
           {e.fontesArquivos
@@ -152,31 +264,47 @@ export const VideoEditado: React.FC<Plano> = (plano) => {
         <OffthreadVideo src={staticFile(plano.video)} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
       </AbsoluteFill>
 
+      {e.vinheta > 0 ? (
+        <AbsoluteFill
+          style={{
+            background: `linear-gradient(to bottom, ${e.corFundo}cc 0%, transparent 22%, transparent 55%, ${e.corFundo}e6 100%)`,
+            opacity: e.vinheta,
+          }}
+        />
+      ) : null}
+
+      {plano.musica ? (
+        <Audio
+          src={staticFile(plano.musica.arquivo)}
+          loop
+          volume={(f) =>
+            volumeMusica(f / fps, durationInFrames / fps, plano.legendas, plano.musica!.volume, plano.musica!.volumeSobreFala)
+          }
+        />
+      ) : null}
+
       {telas.map((tela, i) => {
         const inicio = Math.round(tela[0].inicio * fps);
+        if (inicio >= inicioCta) return null; // o CTA ocupa a tela no final
         const proxima = telas[i + 1];
         const fimFala = tela[tela.length - 1].fim + 0.15;
-        const fim = Math.round(Math.min(fimFala, proxima ? proxima[0].inicio : fimFala) * fps);
+        const fim = Math.min(inicioCta, Math.round(Math.min(fimFala, proxima ? proxima[0].inicio : fimFala) * fps));
         return (
           <Sequence key={i} from={inicio} durationInFrames={Math.max(1, fim - inicio)} layout="none">
-            <Legenda tela={tela} plano={plano} />
+            <Legenda tela={tela} e={e} />
           </Sequence>
         );
       })}
 
       {plano.titulo ? (
         <Sequence from={0} durationInFrames={Math.round(plano.titulo.duracao * fps)} layout="none">
-          <Cartao texto={plano.titulo.texto} cor={e.corCta} corTexto={e.corTextoCta} fonte={e.fonte} topo={0.16} />
+          <Titulo texto={plano.titulo.texto} e={e} duracao={plano.titulo.duracao} />
         </Sequence>
       ) : null}
 
       {plano.cta ? (
-        <Sequence
-          from={Math.max(0, durationInFrames - Math.round(plano.cta.duracao * fps))}
-          durationInFrames={Math.round(plano.cta.duracao * fps)}
-          layout="none"
-        >
-          <Cartao texto={plano.cta.texto} cor={e.corCta} corTexto={e.corTextoCta} fonte={e.fonte} topo={0.16} />
+        <Sequence from={inicioCta} durationInFrames={durationInFrames - inicioCta} layout="none">
+          <Cta chamada={plano.cta.chamada} botao={plano.cta.botao} e={e} />
         </Sequence>
       ) : null}
     </AbsoluteFill>

@@ -1,41 +1,80 @@
-# ESTILO.md — guia de edição
+# ESTILO.md — FECHACONTA.app
 
-> **Rascunho inicial.** Os valores abaixo são um ponto de partida (branco, preto e laranja, como no vídeo de referência).
-> Troque pelo seu estilo. O Claude lê este arquivo antes de cada edição; os números técnicos ficam em `estilo.json`.
+Guia de edição dos vídeos do FECHACONTA. O Claude lê este arquivo antes de cada edição; os valores técnicos ficam em `estilo.json`.
 
-## Quem sou e para quem falo
-- **Perfil:** _(ex.: dicas de tecnologia para pequenos empresários)_
-- **Público:** _(ex.: donos de comércio, 30–55 anos)_
-- **Tom:** direto e didático
+## A marca
+Sistema completo de gestão e PDV para restaurantes, pizzarias, bares, hamburguerias, pastelarias e lanchonetes.
+**Não vendemos só um PDV: vendemos uma gestão mais inteligente, organizada, eficiente e lucrativa.**
 
-## Formato
-- **Principal:** Reels/Shorts verticais, 1080×1920, até 60 s
-- **Alternativo:** feed 1080×1350 (4:5)
+**Objetivo dos vídeos:** posicionar o FECHACONTA como solução premium, moderna, confiável e indispensável; gerar autoridade e converter donos de estabelecimentos gastronômicos.
+
+**Slogan:** SUA OPERAÇÃO INTEIRA SOB CONTROLE.
+
+## Tom de comunicação
+Profissional, confiante, moderno, persuasivo, direto e acessível. Autoridade tecnológica **sem jargão técnico**.
+Fale dos problemas reais do setor e de como o FECHACONTA resolve. Conceitos a reforçar:
+mais controle · mais agilidade · mais produtividade · menos erros · menos retrabalho · melhor experiência para o cliente · mais resultados.
+
+**Chamadas de impacto** (bons ganchos e títulos):
+- Seu restaurante merece uma gestão inteligente.
+- Menos complicação. Mais resultados.
+- Da mesa à cozinha, tudo conectado.
+- Transforme a maneira de gerenciar seu negócio.
+- Enquanto você atende, o FECHACONTA organiza.
+- Controle seu negócio de onde estiver.
+- Mais tecnologia para quem vive da gastronomia.
+- Chega de pedidos perdidos e comandas confusas.
 
 ## Identidade visual
-- **Cores:** branco `#FFFFFF`, preto `#000000`, laranja `#FF7A00` (destaque)
-- **Fonte:** Inter (sem serifa, peso Black nas legendas). Para usar a fonte da sua marca, coloque o arquivo `.ttf`/`.otf` em `Estilo/marca/` e escreva o nome da família em `estilo.json` → `fonte`.
-- **Logo:** _(coloque em `Estilo/marca/logo.png`)_
+- **Estética:** dark mode premium, moderna, tecnológica e corporativa (referência: SaaS de grande porte / Awwwards). Alto contraste, minimalista, profundidade e iluminação estratégica.
+- **Evitar:** poluição visual, excesso de efeitos, cara de template genérico, transições infantis, muita informação ao mesmo tempo.
+
+| Cor | Hex | Uso |
+|---|---|---|
+| Preto profundo | `#030505` | fundo principal, vinheta, contorno das legendas |
+| **Verde-limão neon** | `#8FF607` | cor da marca: palavras importantes, números, benefícios, CTA |
+| Branco | `#FFFFFF` | títulos e legendas |
+| Grafite | `#121614` | cards e elementos secundários |
+| Cinza | `#B0B0B0` | textos complementares |
+| Cinza escuro | `#303830` | bordas e divisórias |
+| Verde intenso | `#24C900` | degradês e efeitos |
+
+O verde neon é **estratégico**: só no que precisa saltar aos olhos (palavra falada na legenda, destaques `*assim*` em títulos, botão do CTA). Nunca pintar frases inteiras de verde.
+
+- **Tipografia:** Barlow Condensed (ExtraBold/Black) em CAIXA ALTA para títulos e legendas — já embutida no projeto. Arial/Helvetica para textos de apoio.
+- **Logo:** coloque em `Estilo/marca/logo.png` (de preferência a versão para fundo escuro, PNG transparente). Ele aparece automaticamente no cartão final.
 
 ## Legendas
-- Grandes e bem visíveis, em MAIÚSCULAS, até 3 palavras por tela
-- Palavra falada no momento em laranja; demais em branco com contorno preto
-- Posição: terço inferior (acima da área de botões do Instagram)
+- Barlow Condensed ExtraBold, CAIXA ALTA, até 3 palavras por tela, terço inferior.
+- Branco com contorno preto; **a palavra falada acende em verde neon** com leve brilho.
+- Entrada suave (sobe e aparece), sem saltos exagerados.
+- Escurecimento suave (vinheta) no topo e na base para legibilidade e clima premium.
 
-## Cortes e ritmo
-- Cortes rápidos: remover pausas maiores que ~0,45 s, respiros e repetições
-- Ritmo dinâmico; nada de trecho parado por mais de 3 s sem mudança visual
-- Zooms leves (até 1,2×) para enfatizar frases importantes
-- Efeitos sutis — nada de transições chamativas
+## Edição e ritmo
+- Estética cinematográfica e acabamento premium; movimentos suaves com propósito.
+- **Zoom-in discreto** (1,08–1,15×) para enfatizar frases-chave — nunca zoom brusco.
+- Remover pausas, respiros e repetições; ritmo dinâmico, mas sem pressa.
+- Transições fluidas; nada de efeitos chamativos.
+- Sempre que possível: demonstrações reais da interface do sistema, situações do dia a dia de restaurantes, animações de pedidos, comandas, pagamentos e indicadores.
 
-## Áudio
-- Volume normalizado para redes (-14 LUFS)
-- _(música de fundo? se sim, qual estilo e volume)_
+## Estrutura padrão de um vídeo
+1. **Gancho (0–2,5 s):** título grande, branco, com 1–2 palavras em verde. Ex.: `CHEGA DE *COMANDAS CONFUSAS*`.
+2. **Desenvolvimento:** problema real → como o FECHACONTA resolve → benefício concreto (de preferência com número).
+3. **Fechamento (últimos ~3 s):** tela escurece, chamada grande + botão verde neon com texto preto. Padrão: `SUA OPERAÇÃO INTEIRA *SOB CONTROLE*` + `ACESSE FECHACONTA.APP`.
 
-## Abertura e fechamento
-- **Gancho (0–3 s):** frase forte na tela logo no início
-- **CTA final:** claro e curto, ex.: "Comenta VÍDEO que eu te mando o passo a passo"
+**CTAs aprovados:** Conheça o FECHACONTA · Solicite uma demonstração · Experimente uma gestão inteligente · Modernize seu estabelecimento · Descubra tudo que o FECHACONTA pode fazer pelo seu negócio · Acesse FECHACONTA.APP.
+Comerciais e diretos, **sem parecer apelativos**.
+
+## Áudio e música
+- Voz normalizada para redes (-14 LUFS); a voz é sempre a protagonista.
+- **Trilha instrumental:** eletrônico corporativo moderno, deep house suave, cinematográfico tecnológico — dinâmica, confiante, elegante. Nada agressivo.
+- A trilha abaixa automaticamente durante a fala (ducking) e faz fade no início e no fim.
+- **Somente trilhas licenciadas para uso comercial.** Coloque os arquivos em `Estilo/trilhas/` e defina a padrão em `estilo.json → musicaPadrao` (ex.: `"Estilo/trilhas/deep-house-01.mp3"`).
+
+## Formatos
+- **Principal:** Reels/Shorts/TikTok 1080×1920.
+- **Feed:** 1080×1350 (`--formato 1080x1350`).
 
 ## Referências
-Coloque vídeos de que você gosta em `Estilo/referencias/` e descreva aqui o que copiar de cada um:
-- _(referencia1.mp4 — gosto do ritmo das legendas)_
+- Site oficial: https://fechaconta.app (landing page = principal referência visual).
+- Materiais publicitários da marca → `Estilo/referencias/`.

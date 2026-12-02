@@ -1,8 +1,13 @@
 # Palavras e nomes que aparecem nos seus vídeos. Ajudam o Whisper a acertar a grafia.
 # Uma por linha; linhas começando com # são ignoradas.
+FECHACONTA
+FECHACONTA.APP
+PDV
+comanda
+comandas
+delivery
+pizzaria
+hamburgueria
+pastelaria
+lanchonete
 Claude Code
-Claude
-Remotion
-FFmpeg
-Whisper
-skill

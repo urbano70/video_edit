@@ -26,7 +26,12 @@ python3 scripts/editar.py Brutos/VIDEO.mp4 --ate plano [--titulo "GANCHO"] [--ct
 - Ajustes finos (posições, cores, zooms extras) podem ser feitos editando `Trabalho/<nome>/plano.json`; então renderize com `--desde render`.
 - Renderizar: `python3 scripts/editar.py Brutos/VIDEO.mp4 --desde render` → `Final/<nome>_final.mp4`.
 
-Opções úteis: `--sem-cortes` (mantém pausas), `--sem-legendas`, `--cta ""` (sem CTA).
+Opções úteis:
+- `--titulo "CHEGA DE\n*COMANDAS CONFUSAS*"` — gancho; `*palavra*` sai na cor de destaque, `\n` quebra a linha. Escolha o gancho a partir das "chamadas de impacto" do ESTILO.md ou do assunto do vídeo.
+- `--chamada-cta "..."` e `--cta "..."` — frase grande e texto do botão do fechamento (padrões em `estilo.json`; `""` desliga). Use só CTAs aprovados no ESTILO.md.
+- `--musica Estilo/trilhas/X.mp3` / `--sem-musica` — trilha com ducking automático durante a fala. **Só trilhas licenciadas para uso comercial**; nunca baixe música de sites aleatórios.
+- `--sem-cortes` (mantém pausas), `--sem-legendas`, `--formato 1080x1350`.
+- Logo: qualquer `Estilo/marca/logo*.png|webp|svg|jpg` aparece no cartão final.
 
 ## 4. Conferir antes de entregar
 Use a skill **watch** com `--engine local --detail transcript --timestamps ...` em `Final/<nome>_final.mp4` para ver quadros nos pontos críticos (início, cada zoom, CTA). Verifique: legenda legível e sem cobrir rosto/texto importante, palavras corretas, CTA visível, duração. Se o bruto já tiver texto queimado na mesma altura da legenda, mude `posicaoLegenda` no plano.

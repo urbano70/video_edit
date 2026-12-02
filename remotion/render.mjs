@@ -33,6 +33,8 @@ ligar(plano.videoOrigem, plano.video);
 for (const f of plano.estilo.fontesArquivos ?? []) {
   if (f.origem) ligar(f.origem, f.arquivo);
 }
+if (plano.musica?.origem) ligar(plano.musica.origem, plano.musica.arquivo);
+if (plano.estilo.logo && plano.estilo.logoOrigem) ligar(plano.estilo.logoOrigem, plano.estilo.logo);
 
 // Navegador: variável REMOTION_BROWSER, o Chromium pré-instalado da sessão na nuvem, ou o padrão do Remotion.
 const candidatos = [
@@ -42,7 +44,7 @@ const candidatos = [
 const browserExecutable = candidatos.find((c) => fs.existsSync(c)) ?? null;
 
 const serveUrl = await bundle({ entryPoint: path.join(aqui, 'src/index.ts'), publicDir: publico });
-const composition = await selectComposition({ serveUrl, id: 'VideoEditado', inputProps: plano, browserExecutable });
+const composition = await selectComposition({ serveUrl, id: 'VideoEditado', inputProps: plano, browserExecutable, logLevel: 'error' });
 
 let ultimo = -1;
 await renderMedia({
@@ -53,6 +55,7 @@ await renderMedia({
   outputLocation: saida,
   inputProps: plano,
   browserExecutable,
+  logLevel: 'error',
   concurrency: Math.max(1, Math.min(4, os.cpus().length)),
   onProgress: ({ progress }) => {
     const p = Math.floor(progress * 10);

@@ -1,22 +1,30 @@
 {
-  "_comentario": "Valores técnicos do seu estilo, lidos por scripts/editar.py. O ESTILO.md explica cada escolha.",
+  "_comentario": "FECHACONTA.app — valores técnicos lidos por scripts/editar.py. O ESTILO.md explica cada escolha. Em títulos/CTA, *palavra* sai em verde neon e \\n quebra a linha.",
   "formato": "1080x1920",
   "fps": 30,
   "idioma": "pt",
 
-  "fonte": "Inter",
+  "fonte": "Barlow Condensed",
+  "pesoFonte": 800,
+  "corFundo": "#030505",
   "corTexto": "#FFFFFF",
-  "corDestaque": "#FF7A00",
-  "corContorno": "#000000",
+  "corDestaque": "#8FF607",
+  "corContorno": "#030505",
   "corFundoLegenda": "",
-  "tamanhoLegenda": 78,
-  "posicaoLegenda": 0.72,
+  "tamanhoLegenda": 92,
+  "posicaoLegenda": 0.74,
   "maiusculas": true,
   "palavrasPorTela": 3,
+  "vinheta": 0.8,
 
-  "corCta": "#FF7A00",
-  "corTextoCta": "#FFFFFF",
-  "ctaPadrao": "",
+  "corCta": "#8FF607",
+  "corTextoCta": "#030505",
+  "chamadaCtaPadrao": "SUA OPERAÇÃO\\nINTEIRA *SOB CONTROLE*",
+  "ctaPadrao": "ACESSE FECHACONTA.APP",
+
+  "musicaPadrao": "",
+  "volumeMusica": 0.22,
+  "volumeMusicaSobreFala": 0.07,
 
   "cortarSilencios": true,
   "silencioMinimo": 0.45,
@@ -25,6 +33,10 @@
   "normalizarAudio": true,
 
   "substituicoes": {
-    "Cloud Code": "Claude Code"
+    "Cloud Code": "Claude Code",
+    "fecha conta": "FECHACONTA",
+    "fechar conta": "FECHACONTA",
+    "fecha conta ponto app": "FECHACONTA.APP",
+    "fechaconta ponto app": "FECHACONTA.APP"
   }
 }
