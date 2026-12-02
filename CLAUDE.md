@@ -8,3 +8,4 @@ Repositório de trabalho para editar vídeos curtos no estilo do usuário. Respo
 - Pastas: `Brutos/` entrada · `Trabalho/` intermediários · `Final/` entregas · `Estilo/` marca, referências e regras. Arquivos de mídia não vão para o git.
 - Ferramentas: `bash scripts/setup.sh` (yt-dlp, whisper.cpp em `~/.cache/video_edit`, Remotion em `remotion/`). FFmpeg já vem no ambiente.
 - Pipeline: `python3 scripts/editar.py Brutos/VIDEO.mp4 [opções]` — ver `--help`.
+- Ao iniciar uma sessão, leia `PENDENCIAS.md` e ofereça retomar os itens em aberto.
