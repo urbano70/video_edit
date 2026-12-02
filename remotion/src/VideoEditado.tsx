@@ -163,12 +163,42 @@ const Titulo: React.FC<{ texto: string; e: Estilo; duracao: number }> = ({ texto
   );
 };
 
-// Fechamento: chamada (opcional) + botão no verde da marca + logo (opcional).
+// Logomarca animada conforme as diretrizes da marca: o símbolo surge primeiro (fade + brilho verde),
+// depois o texto é revelado da esquerda para a direita, com aproximação discreta.
+// Nunca distorce: largura fixa, altura proporcional, cores e desenho originais.
+const SIMBOLO_ATE = 0.17; // fração da largura do PNG ocupada pela calculadora (com respiro)
+const LogoAnimado: React.FC<{ src: string; largura: number; cor: string }> = ({ src, largura, cor }) => {
+  const frame = useCurrentFrame();
+  const aparece = interpolate(frame, [0, 10], [0, 1], { ...suave, easing: Easing.out(Easing.cubic) });
+  const revela = interpolate(frame, [8, 26], [SIMBOLO_ATE, 1], { ...suave, easing: Easing.inOut(Easing.cubic) });
+  const aproxima = interpolate(frame, [0, 40], [0.95, 1], { ...suave, easing: Easing.out(Easing.cubic) });
+  const brilho = interpolate(frame, [4, 18, 40], [0, 1, 0.45], suave);
+  return (
+    <Img
+      src={staticFile(src)}
+      style={{
+        width: largura,
+        height: 'auto',
+        display: 'block',
+        margin: '0 auto',
+        opacity: aparece,
+        transform: `scale(${aproxima})`,
+        clipPath: `inset(0 ${(1 - revela) * 100}% 0 0)`,
+        filter: `drop-shadow(0 0 ${Math.round(largura * 0.02)}px ${cor}${Math.round(brilho * 120)
+          .toString(16)
+          .padStart(2, '0')})`,
+      }}
+    />
+  );
+};
+
+// Fechamento: logomarca animada (se houver) + chamada + botão no verde da marca.
 const Cta: React.FC<{ chamada?: string; botao?: string; e: Estilo }> = ({ chamada, botao, e }) => {
   const frame = useCurrentFrame();
   const { fps, width } = useVideoConfig();
-  const a = spring({ frame, fps, config: { damping: 20, stiffness: 120 } });
-  const b = spring({ frame: frame - 8, fps, config: { damping: 14, stiffness: 150 } });
+  const atraso = e.logo ? 16 : 0; // textos entram depois da revelação do logo
+  const a = spring({ frame: frame - atraso, fps, config: { damping: 20, stiffness: 120 } });
+  const b = spring({ frame: frame - atraso - 8, fps, config: { damping: 14, stiffness: 150 } });
   const fundo = interpolate(frame, [0, 14], [0, 1], suave);
   return (
     <AbsoluteFill style={{ alignItems: 'center', justifyContent: 'center' }}>
@@ -181,10 +211,9 @@ const Cta: React.FC<{ chamada?: string; botao?: string; e: Estilo }> = ({ chamad
       />
       <div style={{ width: '84%', textAlign: 'center', fontFamily: e.fonte, textTransform: 'uppercase' }}>
         {e.logo ? (
-          <Img
-            src={staticFile(e.logo)}
-            style={{ width: width * 0.34, marginBottom: width * 0.05, opacity: a, objectFit: 'contain' }}
-          />
+          <div style={{ marginBottom: width * 0.04 }}>
+            <LogoAnimado src={e.logo} largura={Math.round(width * 0.8)} cor={e.corDestaque} />
+          </div>
         ) : null}
         {chamada ? (
           <div

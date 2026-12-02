@@ -284,7 +284,7 @@ def main() -> None:
     ap.add_argument('--duracao-titulo', type=float, default=2.5)
     ap.add_argument('--chamada-cta', help='frase grande do fechamento (vazio "" desliga a do estilo)')
     ap.add_argument('--cta', help='texto do botão do fechamento (vazio "" desliga o do estilo)')
-    ap.add_argument('--duracao-cta', type=float, default=3.0)
+    ap.add_argument('--duracao-cta', type=float, default=3.5)
     ap.add_argument('--musica', help='trilha de fundo (mp3/m4a/wav); padrão: musicaPadrao do estilo')
     ap.add_argument('--sem-musica', action='store_true')
     ap.add_argument('--zoom', action='append', default=[], help='INICIO-FIM[:ESCALA] em segundos do vídeo cortado')

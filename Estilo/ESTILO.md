@@ -42,7 +42,20 @@ mais controle · mais agilidade · mais produtividade · menos erros · menos re
 O verde neon é **estratégico**: só no que precisa saltar aos olhos (palavra falada na legenda, destaques `*assim*` em títulos, botão do CTA). Nunca pintar frases inteiras de verde.
 
 - **Tipografia:** Barlow Condensed (ExtraBold/Black) em CAIXA ALTA para títulos e legendas — já embutida no projeto. Arial/Helvetica para textos de apoio.
-- **Logo:** coloque em `Estilo/marca/logo.png` (de preferência a versão para fundo escuro, PNG transparente). Ele aparece automaticamente no cartão final.
+## Logomarca
+Arquivos em `Estilo/marca/`:
+- `logo.png` — **PNG transparente (oficial para vídeo)**, 1744×416, já com área de respiro. Entra automaticamente no fechamento.
+- `marca_fundo_preto.png` — mesma marca aplicada sobre `#030505`.
+
+Composição: calculadora minimalista em verde neon + "FechaConta" em branco + ".app" em verde neon (Arial/Helvetica 800, espaçamento reduzido).
+
+**Regras (obrigatórias):**
+- Usar exclusivamente o arquivo fornecido; preservar o desenho da calculadora e a escrita "FechaConta.app".
+- Não alterar proporção, cores ou fonte; não esticar, inclinar ou deformar (no código: largura fixa, altura proporcional).
+- Manter área de respiro; aplicar sobre fundos pretos/escuros que garantam legibilidade.
+- Nunca recriar o logo com texto digitado — sempre o PNG.
+
+**Animação permitida (já implementada no fechamento):** revelação progressiva — o símbolo surge primeiro com fade-in e iluminação verde suave, depois o texto é revelado da esquerda para a direita, com aproximação discreta (95% → 100%). A composição final fica idêntica à logomarca original.
 
 ## Legendas
 - Barlow Condensed ExtraBold, CAIXA ALTA, até 3 palavras por tela, terço inferior.
