@@ -19,7 +19,9 @@ const publico = path.join(aqui, 'public');
 fs.mkdirSync(publico, { recursive: true });
 
 // Arquivos usados pela composição precisam estar em public/: o vídeo e as fontes da marca.
+const raiz = path.resolve(aqui, '..');
 const ligar = (origem, nome) => {
+  origem = path.isAbsolute(origem) ? origem : path.join(raiz, origem);
   const destino = path.join(publico, nome);
   fs.rmSync(destino, { force: true });
   // O bundler não segue links simbólicos: usa hardlink (instantâneo) ou, se não der, copia.
@@ -29,12 +31,12 @@ const ligar = (origem, nome) => {
     fs.copyFileSync(path.resolve(origem), destino);
   }
 };
-ligar(plano.videoOrigem, plano.video);
-for (const f of plano.estilo.fontesArquivos ?? []) {
+if (plano.videoOrigem) ligar(plano.videoOrigem, plano.video);
+for (const f of plano.estilo?.fontesArquivos ?? []) {
   if (f.origem) ligar(f.origem, f.arquivo);
 }
 if (plano.musica?.origem) ligar(plano.musica.origem, plano.musica.arquivo);
-if (plano.estilo.logo && plano.estilo.logoOrigem) ligar(plano.estilo.logoOrigem, plano.estilo.logo);
+if (plano.estilo?.logo && plano.estilo?.logoOrigem) ligar(plano.estilo.logoOrigem, plano.estilo.logo);
 
 // Navegador: variável REMOTION_BROWSER, o Chromium pré-instalado da sessão na nuvem, ou o padrão do Remotion.
 const candidatos = [
@@ -44,7 +46,7 @@ const candidatos = [
 const browserExecutable = candidatos.find((c) => fs.existsSync(c)) ?? null;
 
 const serveUrl = await bundle({ entryPoint: path.join(aqui, 'src/index.ts'), publicDir: publico });
-const composition = await selectComposition({ serveUrl, id: 'VideoEditado', inputProps: plano, browserExecutable, logLevel: 'error' });
+const composition = await selectComposition({ serveUrl, id: plano.composicao ?? 'VideoEditado', inputProps: plano, browserExecutable, logLevel: 'error' });
 
 let ultimo = -1;
 await renderMedia({

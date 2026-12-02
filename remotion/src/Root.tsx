@@ -1,6 +1,8 @@
 import { Composition } from 'remotion';
 import { VideoEditado } from './VideoEditado';
 import type { Plano } from './tipos';
+import { Promo, duracaoTotal } from './promo/Promo';
+import { promoPadrao } from './promo/padrao';
 
 const exemplo: Plano = {
   video: 'entrada.mp4',
@@ -33,6 +35,19 @@ const exemplo: Plano = {
 };
 
 export const Root: React.FC = () => (
+  <>
+  <Composition
+    id="Promo"
+    component={Promo}
+    defaultProps={promoPadrao}
+    width={1080}
+    height={1920}
+    fps={30}
+    durationInFrames={660}
+    calculateMetadata={({ props }) => ({
+      durationInFrames: duracaoTotal(props),
+    })}
+  />
   <Composition
     id="VideoEditado"
     component={VideoEditado}
@@ -48,4 +63,5 @@ export const Root: React.FC = () => (
       durationInFrames: Math.max(1, Math.round(props.duracao * props.fps)),
     })}
   />
+  </>
 );
