@@ -13,9 +13,16 @@
   "fonteTitulo": "Barlow Condensed",
   "fonteApoio": "Arial, Helvetica, \"Liberation Sans\", sans-serif",
   "cenas": [
+    "gancho",
     "dores",
-    "solucao"
+    "solucao",
+    "fechamento"
   ],
+  "logo": "logo.png",
+  "logoOrigem": "Estilo/marca/logo.png",
+  "gancho": {
+    "titulo": "CHEGA DE\n*COMANDAS CONFUSAS*"
+  },
   "dores": [
     {
       "rotulo": "PROBLEMA 01",
@@ -67,5 +74,10 @@
       "MAIS *AGILIDADE*"
     ]
   },
-  "musica": null
+  "musica": null,
+  "fechamento": {
+    "chamada": "SUA OPERAÇÃO\nINTEIRA *SOB CONTROLE*",
+    "botao": "SOLICITE UMA DEMONSTRAÇÃO",
+    "site": "FECHACONTA.APP"
+  }
 }

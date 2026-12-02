@@ -167,7 +167,7 @@ const Titulo: React.FC<{ texto: string; e: Estilo; duracao: number }> = ({ texto
 // depois o texto é revelado da esquerda para a direita, com aproximação discreta.
 // Nunca distorce: largura fixa, altura proporcional, cores e desenho originais.
 const SIMBOLO_ATE = 0.17; // fração da largura do PNG ocupada pela calculadora (com respiro)
-const LogoAnimado: React.FC<{ src: string; largura: number; cor: string }> = ({ src, largura, cor }) => {
+export const LogoAnimado: React.FC<{ src: string; largura: number; cor: string }> = ({ src, largura, cor }) => {
   const frame = useCurrentFrame();
   const aparece = interpolate(frame, [0, 10], [0, 1], { ...suave, easing: Easing.out(Easing.cubic) });
   const revela = interpolate(frame, [8, 26], [SIMBOLO_ATE, 1], { ...suave, easing: Easing.inOut(Easing.cubic) });

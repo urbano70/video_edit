@@ -14,7 +14,15 @@ export const promoPadrao: PromoProps = {
   },
   fonteTitulo: 'Barlow Condensed',
   fonteApoio: 'Arial, Helvetica, "Liberation Sans", sans-serif',
-  cenas: ['dores', 'solucao'],
+  cenas: ['gancho', 'dores', 'solucao', 'fechamento'],
+  logo: 'logo.png',
+  logoOrigem: 'Estilo/marca/logo.png',
+  gancho: { titulo: 'CHEGA DE\n*COMANDAS CONFUSAS*' },
+  fechamento: {
+    chamada: 'SUA OPERAÇÃO\nINTEIRA *SOB CONTROLE*',
+    botao: 'SOLICITE UMA DEMONSTRAÇÃO',
+    site: 'FECHACONTA.APP',
+  },
   dores: [
     { rotulo: 'PROBLEMA 01', titulo: 'PEDIDO', contorno: 'PERDIDO', cena: 'pedido', apoio: 'O cliente esperando. A cozinha sem saber.' },
     { rotulo: 'PROBLEMA 02', titulo: 'ERRO NA', contorno: 'CONTA', cena: 'conta', apoio: 'Item cobrado em dobro. Cliente insatisfeito.' },

@@ -36,6 +36,7 @@ for (const f of plano.estilo?.fontesArquivos ?? []) {
   if (f.origem) ligar(f.origem, f.arquivo);
 }
 if (plano.musica?.origem) ligar(plano.musica.origem, plano.musica.arquivo);
+if (plano.logo && plano.logoOrigem) ligar(plano.logoOrigem, plano.logo);
 if (plano.estilo?.logo && plano.estilo?.logoOrigem) ligar(plano.estilo.logoOrigem, plano.estilo.logo);
 
 // Navegador: variável REMOTION_BROWSER, o Chromium pré-instalado da sessão na nuvem, ou o padrão do Remotion.

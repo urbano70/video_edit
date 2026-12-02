@@ -1,6 +1,7 @@
 import '../fontes';
 import { AbsoluteFill, Audio, Easing, Sequence, interpolate, spring, staticFile, useCurrentFrame, useVideoConfig } from 'remotion';
 import type { CSSProperties } from 'react';
+import { DURACAO_FECHAMENTO, DURACAO_GANCHO, Fechamento, Gancho } from './Abertura';
 
 // ---------------------------------------------------------------- tipos / props
 export type Dor = { rotulo: string; titulo: string; contorno: string; apoio: string; cena: 'pedido' | 'conta' | 'fila' };
@@ -10,7 +11,11 @@ export type PromoProps = {
   cores: { fundo: string; neon: string; neon2: string; branco: string; grafite: string; cinza: string; borda: string };
   fonteTitulo: string;
   fonteApoio: string;
-  cenas: ('dores' | 'solucao')[];
+  cenas: ('gancho' | 'dores' | 'solucao' | 'fechamento')[];
+  logo?: string | null; // arquivo em public/ (render.mjs liga logoOrigem)
+  logoOrigem?: string | null;
+  gancho: { titulo: string };
+  fechamento: { chamada: string; botao: string; site: string };
   dores: Dor[];
   solucao: { titulo: string; etapas: Etapa[]; beneficios: string[] };
   musica?: { arquivo: string; volume: number } | null;
@@ -21,7 +26,8 @@ export const DURACAO_SOLUCAO = 300; // 10 s
 export const TRANSICAO = 10; // sobreposição entre blocos (crossfade)
 export const duracaoTotal = (p: PromoProps) =>
   p.cenas.reduce((t, c) => t + duracaoCena(c, p), 0) - TRANSICAO * Math.max(0, p.cenas.length - 1);
-export const duracaoCena = (c: string, p: PromoProps) => (c === 'dores' ? p.dores.length * DURACAO_DOR : DURACAO_SOLUCAO);
+export const duracaoCena = (c: string, p: PromoProps) =>
+  ({ gancho: DURACAO_GANCHO, dores: p.dores.length * DURACAO_DOR, solucao: DURACAO_SOLUCAO, fechamento: DURACAO_FECHAMENTO })[c] ?? 0;
 
 const clamp = { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' } as const;
 const sai = Easing.out(Easing.cubic);
@@ -569,7 +575,7 @@ export const Promo: React.FC<PromoProps> = (p) => {
       <Fundo p={p} />
       {blocos.map(({ c, from, d }) => (
         <Sequence key={c} from={from} durationInFrames={d} layout="none">
-          {c === 'dores' ? <Dores p={p} /> : <Solucao p={p} />}
+          {c === 'gancho' ? <Gancho p={p} /> : c === 'dores' ? <Dores p={p} /> : c === 'solucao' ? <Solucao p={p} /> : <Fechamento p={p} />}
         </Sequence>
       ))}
       {p.musica ? (

@@ -43,11 +43,11 @@ Use a skill **watch** com `--engine local --detail transcript --timestamps ...` 
 - Novos formatos (ex.: tela dividida, b-roll, vinheta) entram como novas composições em `remotion/src/` registradas em `Root.tsx`.
 
 ## Vídeos promocionais 100% animados (sem filmagem)
-Composição `Promo` (`remotion/src/promo/`): blocos `dores` (problemas do dia a dia, 4 s cada) e `solucao` (fluxo MESA → COZINHA → PAGAMENTO + benefícios), com crossfade entre blocos.
+Composição `Promo` (`remotion/src/promo/`, gancho e fechamento em `Abertura.tsx`): blocos `dores` (problemas do dia a dia, 4 s cada) e `solucao` (fluxo MESA → COZINHA → PAGAMENTO + benefícios), com crossfade entre blocos.
 - Projeto editável: `Projetos/promo-comandas.json` (textos, cores, ordem dos blocos em `cenas`, `musica`). Para outro promo, copie o arquivo e troque os textos — `*palavra*` = verde neon.
 - Renderizar: `cd remotion && node render.mjs ../Projetos/ARQUIVO.json ../Final/ARQUIVO.mp4`.
 - Confira os quadros-chave com a skill watch (`--timestamps`) antes de entregar; textos longos podem quebrar linha nos cards.
-- Próximos blocos previstos: gancho de abertura e fechamento com logo animado (reaproveitar `LogoAnimado` de `VideoEditado.tsx`).
+- Blocos disponíveis em `cenas`: `gancho` (3 s, comandas caindo + título riscado em neon), `dores`, `solucao`, `fechamento` (5 s, logo animado + slogan + botão + site). Total padrão: 29 s.
 
 ## Limites conhecidos
 - O Whisper roda na CPU: ~30 s de processamento para 23 s de vídeo.
