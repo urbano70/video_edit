@@ -1,0 +1,30 @@
+{
+  "_comentario": "Valores técnicos do seu estilo, lidos por scripts/editar.py. O ESTILO.md explica cada escolha.",
+  "formato": "1080x1920",
+  "fps": 30,
+  "idioma": "pt",
+
+  "fonte": "Inter",
+  "corTexto": "#FFFFFF",
+  "corDestaque": "#FF7A00",
+  "corContorno": "#000000",
+  "corFundoLegenda": "",
+  "tamanhoLegenda": 78,
+  "posicaoLegenda": 0.72,
+  "maiusculas": true,
+  "palavrasPorTela": 3,
+
+  "corCta": "#FF7A00",
+  "corTextoCta": "#FFFFFF",
+  "ctaPadrao": "",
+
+  "cortarSilencios": true,
+  "silencioMinimo": 0.45,
+  "limiarSilencio": "-35dB",
+  "margem": 0.12,
+  "normalizarAudio": true,
+
+  "substituicoes": {
+    "Cloud Code": "Claude Code"
+  }
+}

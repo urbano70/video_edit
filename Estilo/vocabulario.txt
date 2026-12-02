@@ -1,0 +1,8 @@
+# Palavras e nomes que aparecem nos seus vídeos. Ajudam o Whisper a acertar a grafia.
+# Uma por linha; linhas começando com # são ignoradas.
+Claude Code
+Claude
+Remotion
+FFmpeg
+Whisper
+skill
